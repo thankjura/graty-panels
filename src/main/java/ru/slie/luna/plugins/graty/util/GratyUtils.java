@@ -9,11 +9,13 @@ import ru.slie.luna.issue.priority.Priority;
 import ru.slie.luna.issue.query.QueryParser;
 import ru.slie.luna.issue.status.Status;
 import ru.slie.luna.issue.status.StatusCategory;
+import ru.slie.luna.locale.TimeZoneResolver;
 import ru.slie.luna.project.Project;
 import ru.slie.luna.system.Constants;
 import ru.slie.luna.user.User;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;
@@ -22,11 +24,13 @@ import java.util.regex.Pattern;
 @Component
 public class GratyUtils {
     private final SearchService searchService;
+    private final TimeZoneResolver timeZoneResolver;
     private final String issueParamRegexp = "@issue\\.(?<field>[\\w_]++)";
     private final Pattern issueParam = Pattern.compile(issueParamRegexp);
 
-    public GratyUtils(SearchService searchService) {
+    public GratyUtils(SearchService searchService, TimeZoneResolver timeZoneResolver) {
         this.searchService = searchService;
+        this.timeZoneResolver = timeZoneResolver;
     }
 
     private GratyFunction makeIssueFunction(String field, String type) {
@@ -41,8 +45,8 @@ public class GratyUtils {
         gratyFunctions.add(makeIssueFunction(IssueFieldConstants.CREATOR, User.class.getName()));
         gratyFunctions.add(makeIssueFunction(IssueFieldConstants.PROJECT, Project.class.getName()));
         gratyFunctions.add(makeIssueFunction(IssueFieldConstants.ISSUE_TYPE, IssueType.class.getName()));
-        gratyFunctions.add(makeIssueFunction(IssueFieldConstants.CREATED, LocalDateTime.class.getName()));
-        gratyFunctions.add(makeIssueFunction(IssueFieldConstants.UPDATED, LocalDateTime.class.getName()));
+        gratyFunctions.add(makeIssueFunction(IssueFieldConstants.CREATED, Instant.class.getName()));
+        gratyFunctions.add(makeIssueFunction(IssueFieldConstants.UPDATED, Instant.class.getName()));
         gratyFunctions.add(makeIssueFunction(IssueFieldConstants.STATUS, Status.class.getName()));
         gratyFunctions.add(makeIssueFunction(IssueFieldConstants.STATUS_CATEGORY, StatusCategory.class.getName()));
         gratyFunctions.add(makeIssueFunction(IssueFieldConstants.PRIORITY, Priority.class.getName()));
@@ -50,20 +54,24 @@ public class GratyUtils {
     }
 
     public QueryParser.ParseResult parse(User user, Issue issue, String query) {
-        String lunaQs = getLunaQs(issue, query);
+        String lunaQs = getLunaQs(issue, query, timeZoneResolver.getTimeZone(user));
         return searchService.parseQuery(user, lunaQs);
     }
 
     public String getLunaQs(Issue issue, String gratyQs) {
+        return getLunaQs(issue, gratyQs, timeZoneResolver.getCurrentTimeZone());
+    }
+
+    public String getLunaQs(Issue issue, String gratyQs, ZoneId zone) {
         Matcher m = issueParam.matcher(gratyQs);
         String lunaQs = gratyQs;
         while (m.find()) {
-            lunaQs = lunaQs.replaceAll(m.group(), Matcher.quoteReplacement(resolveIssueParam(issue, m.group("field"))));
+            lunaQs = lunaQs.replaceAll(m.group(), Matcher.quoteReplacement(resolveIssueParam(issue, m.group("field"), zone)));
         }
         return lunaQs;
     }
 
-    private String resolveIssueParam(Issue issue, String param) {
+    private String resolveIssueParam(Issue issue, String param, ZoneId zone) {
         return switch (param) {
             case IssueFieldConstants.ISSUE_KEY -> issue.getKey();
             case IssueFieldConstants.AUTHOR -> resolveUser(issue.getAuthor());
@@ -71,8 +79,8 @@ public class GratyUtils {
             case IssueFieldConstants.CREATOR -> resolveUser(issue.getCreator());
             case IssueFieldConstants.PROJECT -> issue.getProjectKey();
             case IssueFieldConstants.ISSUE_TYPE -> resolveId(issue.getIssueTypeId());
-            case IssueFieldConstants.CREATED -> resolveDate(issue.getCreated());
-            case IssueFieldConstants.UPDATED -> resolveDate(issue.getUpdated());
+            case IssueFieldConstants.CREATED -> resolveDate(issue.getCreated(), zone);
+            case IssueFieldConstants.UPDATED -> resolveDate(issue.getUpdated(), zone);
             case IssueFieldConstants.STATUS -> issue.getStatus().getName();
             case IssueFieldConstants.STATUS_CATEGORY -> issue.getStatus().getCategoryKey();
             case IssueFieldConstants.PRIORITY -> resolveId(issue.getPriorityId());
@@ -88,8 +96,11 @@ public class GratyUtils {
         return id.toString();
     }
 
-    private String resolveDate(LocalDateTime localDateTime) {
-        return Constants.DATE_FORMAT.format(localDateTime);
+    private String resolveDate(Instant instant, ZoneId zone) {
+        if (instant == null) {
+            return "EMPTY";
+        }
+        return Constants.DATE_FORMAT.withZone(zone).format(instant);
     }
 
     private String resolveUser(User user) {
