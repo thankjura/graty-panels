@@ -21,8 +21,10 @@ const panels = ref<Array<PanelDto>>([]);
 const total = ref(0);
 const panelDialog = useTemplateRef<ComponentExposed<typeof PanelDialog>>('panelDialog');
 const deletePanelDialog = useTemplateRef<ComponentExposed<typeof DeletePanelDialog>>('deletePanelDialog');
-const projects = ref<Array<ProjectValueDto>>(null);
-const issueTypes = ref<Array<IssueTypeValueDto>>(null);
+const projects = ref<Array<ProjectValueDto> | null>(null);
+const issueTypes = ref<Array<IssueTypeValueDto> | null>(null);
+const projectOptions = computed(() => projects.value ?? []);
+const issueTypeOptions = computed(() => issueTypes.value ?? []);
 
 const projectsMap = computed(() => {
   const out: Record<number, ProjectValueDto> = {};
@@ -119,12 +121,12 @@ onMounted(() => {
 
         <div class="field-group">
           <label for="project">{{ $i18n.t("Project") }}</label>
-          <MultiSelect id="project" v-model="query.projectIds" :options="projects" :show-icons="true"></MultiSelect>
+          <MultiSelect id="project" v-model="query.projectIds" :options="projectOptions" :show-icons="true"></MultiSelect>
         </div>
 
         <div class="field-group">
           <label for="issue-type">{{ $i18n.t("Issue types") }}</label>
-          <MultiSelect id="issue-type" v-model="query.issueTypeIds" :options="issueTypes" :show-icons="true"></MultiSelect>
+          <MultiSelect id="issue-type" v-model="query.issueTypeIds" :options="issueTypeOptions" :show-icons="true"></MultiSelect>
         </div>
 
         <div class="form-footer">
@@ -182,7 +184,7 @@ onMounted(() => {
         </tbody>
       </table>
     </div>
-    <PanelDialog ref="panelDialog" @created="search(1)" @updated="search(1)" :projects="projects" :issue-types="issueTypes"></PanelDialog>
+    <PanelDialog ref="panelDialog" @created="search(1)" @updated="search(1)" :projects="projectOptions" :issue-types="issueTypeOptions"></PanelDialog>
     <DeletePanelDialog ref="deletePanelDialog" @deleted="search(1)"></DeletePanelDialog>
   </div>
 </template>

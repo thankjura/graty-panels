@@ -5,7 +5,7 @@ import {
   type Errors,
   ButtonBusy,
   fieldService,
-  type IssueFieldInfoDto,
+  type IssueFieldInfoTypeDto,
   SingleSelect,
   StatusComponent
 } from "luna";
@@ -74,21 +74,43 @@ const nameInput = useTemplateRef<HTMLInputElement>('nameInput');
 const columnsListEl = useTemplateRef<HTMLUListElement>('columnsListEl');
 const addColumnSelect = useTemplateRef<ComponentExposed<typeof SingleSelect>>('addColumnSelect');
 const errors = ref<Errors>({});
-const allFields = ref<Array<IssueFieldInfoDto>>([]);
+const allFields = ref<Array<IssueFieldInfoTypeDto>>([]);
 let sortableInstance: Sortable | null = null;
 
+const fieldIcon = (system: boolean, plugin?: string | null) => {
+  if (plugin) return 'icon-blocks';
+  return system ? 'icon-field-system' : 'icon-field-custom';
+};
+
+const fieldOptions = computed(() => allFields.value.map(field => {
+  const type = field.fieldTypeName || field.fieldTypeKey;
+  const source = field.pluginName || field.pluginKey || 'Luna';
+  const kind = field.systemField ? $i18n.t("System field") : $i18n.t("Custom field");
+  return {
+    ...field,
+    icon: fieldIcon(field.systemField, field.pluginKey || field.pluginName),
+    hint: [kind, type, source].filter(Boolean).join(' · '),
+    suggestion: field.systemField ? field.name : [field.name, type, source].filter(Boolean).join(' · '),
+  };
+}));
+
 const selectableFields = computed(() =>
-  allFields.value.filter((f) => !UNSUPPORTED_FIELD_IDS.has(f.id) && !!(f.navigatorComponent || f.viewComponent))
+  fieldOptions.value.filter((f) => !UNSUPPORTED_FIELD_IDS.has(f.id) && !!(f.navigatorComponent || f.viewComponent))
 );
 
 const fieldsMap = computed(() => {
-  const map: Record<string, { id: string, name: string }> = {};
-  for (const field of allFields.value) {
-    map[field.id] = { id: field.id, name: field.name };
+  const map: Record<string, { id: string, name: string, icon: string, hint: string }> = {};
+  for (const field of fieldOptions.value) {
+    map[field.id] = field;
   }
   for (const field of loadedRenderFields.value) {
     if (!map[field.id]) {
-      map[field.id] = { id: field.id, name: field.name };
+      map[field.id] = {
+        id: field.id,
+        name: field.name,
+        icon: fieldIcon(field.system),
+        hint: field.system ? $i18n.t("System field") : $i18n.t("Custom field"),
+      };
     }
   }
   return map;
@@ -216,7 +238,7 @@ const addNewColumn = (fieldId: string) => {
   columns.value.push(makeColumn([fieldId], '', ICON_ONLY_FIELDS.has(fieldId)));
 };
 
-const onAddColumnSelect = (option: IssueFieldInfoDto | null) => {
+const onAddColumnSelect = (option: IssueFieldInfoTypeDto | null) => {
   if (option) {
     addNewColumn(option.id as string);
     addColumnSelect.value?.setValue(null);
@@ -227,7 +249,7 @@ const toggleAddFieldToColumn = (colUid: number) => {
   addingFieldColUid.value = addingFieldColUid.value === colUid ? null : colUid;
 };
 
-const onAddFieldToColumn = (col: EditableColumn, option: IssueFieldInfoDto | null) => {
+const onAddFieldToColumn = (col: EditableColumn, option: IssueFieldInfoTypeDto | null) => {
   if (option && !col.fields.includes(option.id as string)) {
     col.fields.push(option.id as string);
     if (col.hideHeader && !isIconOnlyColumn(col)) {
@@ -506,11 +528,15 @@ defineExpose({
 
                 <div class="col-fields-cell">
                   <div class="col-fields-pills">
-                    <span class="col-field-pill" v-for="(fieldId, fieldIdx) in col.fields" :key="fieldId">
+                    <span class="col-field-pill" v-for="(fieldId, fieldIdx) in col.fields" :key="fieldId"
+                          :title="fieldsMap[fieldId]?.hint">
+                      <span class="field-kind-icon" :class="fieldsMap[fieldId]?.icon" aria-hidden="true"></span>
                       <span>{{ getFieldName(fieldId) }}</span>
                       <button
                         type="button"
-                        class="col-field-remove icon-cross"
+                        class="col-field-remove button-transparent icon-cross"
+                        :aria-label="[$i18n.t('Remove field'), getFieldName(fieldId)].join(' ')"
+                        :aria-description="fieldsMap[fieldId]?.hint"
                         :title="$i18n.t('Remove field')"
                         @click="removeFieldFromColumn(colIdx, fieldIdx)"
                       ></button>
@@ -527,6 +553,7 @@ defineExpose({
                   <div class="col-inline-picker" v-if="addingFieldColUid === col.uid">
                     <SingleSelect
                       :options="availableFieldsForColumn(col)"
+                      suggestion-key="suggestion"
                       :placeholder="$i18n.t('Select field to combine...')"
                       @select="(opt) => onAddFieldToColumn(col, opt)"
                     />
@@ -603,6 +630,7 @@ defineExpose({
               ref="addColumnSelect"
               class="full-width"
               :options="unusedSelectableFields"
+              suggestion-key="suggestion"
               :placeholder="$i18n.t('Add column...')"
               @select="onAddColumnSelect"
             />
@@ -615,6 +643,7 @@ defineExpose({
               :key="field.id"
               type="button"
               class="button-small render-quick-chip"
+              :title="field.hint"
               @click="addNewColumn(field.id)"
             >
               + {{ field.name }}
@@ -815,7 +844,7 @@ defineExpose({
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      padding: 2px 6px 2px 8px;
+      padding: 2px 3px 2px 8px;
       border-radius: 3px;
       background: var(--input-tag-background);
       color: var(--input-tag-color);
@@ -824,18 +853,29 @@ defineExpose({
       white-space: nowrap;
     }
 
-    .col-field-remove {
-      background: transparent;
-      border: none;
-      padding: 0 2px;
-      margin: 0;
-      height: auto;
-      min-width: 0;
-      font-size: 75%;
+    .field-kind-icon {
       color: var(--muted-text-color);
-      cursor: pointer;
+      font-size: 1em;
+      line-height: 1;
+    }
 
-      &:hover {
+    .col-field-remove {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      min-width: 0;
+      padding: 0;
+      margin: 0;
+      border: none;
+      border-radius: 3px;
+      font-size: 75%;
+      line-height: 1;
+      color: var(--muted-text-color);
+
+      &:hover:not(:disabled), &:focus-visible {
+        background: var(--button-transparent-hover-background);
         color: var(--danger-color);
       }
     }

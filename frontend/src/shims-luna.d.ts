@@ -1585,6 +1585,8 @@ declare module 'luna' {
       formComponent?: string,
   }
   export interface IssueFieldInfoTypeDto extends IssueFieldInfoDto {
+      pluginKey?: string | null,
+      pluginName?: string | null,
       fieldTypeKey: string,
       fieldTypeName: string,
       searcherKey: string | null,

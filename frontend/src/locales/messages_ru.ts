@@ -128,6 +128,8 @@ export const messages = {
   "Drag to reorder": "Перетащите для изменения порядка",
 
   // src/components/dialog/PanelRenderDialog.vue:503
+  "System field": "Системное поле",
+  "Custom field": "Пользовательское поле",
   "Remove field": "Удалить поле",
 
   // src/components/dialog/PanelRenderDialog.vue:511
