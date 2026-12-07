@@ -23,7 +23,6 @@ import ru.slie.luna.plugins.graty.panel.Panel;
 import ru.slie.luna.plugins.graty.panel.PanelManager;
 import ru.slie.luna.plugins.graty.panel.PanelRender;
 import ru.slie.luna.plugins.graty.panel.PanelRenderColumn;
-import ru.slie.luna.plugins.graty.util.GratyUtils;
 import ru.slie.luna.plugins.graty.util.IssueDtoMapper;
 import ru.slie.luna.search.SearchParams;
 import ru.slie.luna.search.SearchResult;
@@ -49,7 +48,6 @@ public class IssuePanelRest {
     );
 
     private final SearchService searchService;
-    private final GratyUtils gratyUtils;
     private final AuthenticationContext authenticationContext;
     private final PanelManager panelManager;
     private final IssueDtoMapper issueDtoMapper;
@@ -58,13 +56,11 @@ public class IssuePanelRest {
     private static final Logger log = LoggerFactory.getLogger(IssuePanelRest.class);
 
     public IssuePanelRest(SearchService searchService,
-                          GratyUtils gratyUtils,
                           AuthenticationContext authenticationContext,
                           PanelManager panelManager,
                           IssueDtoMapper issueDtoMapper,
                           FieldManager fieldManager) {
         this.searchService = searchService;
-        this.gratyUtils = gratyUtils;
         this.authenticationContext = authenticationContext;
         this.panelManager = panelManager;
         this.issueDtoMapper = issueDtoMapper;
@@ -103,10 +99,10 @@ public class IssuePanelRest {
     }
 
     private SearchResult<GratyIssueDto> getIssues(Panel panel, Issue issue, User user, SearchParams params, List<IssueField> fields) {
-        QueryParser.ParseResult result = gratyUtils.parse(user, issue, panel.getQs());
+        QueryParser.ParseResult result = searchService.parseQuery(user, panel.getQs(), true);
         if (result.isValid()) {
             try {
-                SearchResult<Issue> results = searchService.search(user, result.getQuery(), params);
+                SearchResult<Issue> results = searchService.search(user, result.getQuery(), params, issue);
                 return issueDtoMapper.mapResult(results, fields);
             } catch (SearchException e) {
                 log.warn("Failed to search issues for panel {}", panel.getId(), e);

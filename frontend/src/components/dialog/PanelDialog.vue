@@ -6,6 +6,7 @@ import {
   MultiSelect,
   SingleSelect,
   ButtonBusy,
+  QsInput,
   type ProjectValueDto,
   type IssueTypeValueDto
 } from "luna";
@@ -16,7 +17,6 @@ import { adminPanelService } from "@/service/adminPanelService.ts";
 import { adminRenderService } from "@/service/adminRenderService.ts";
 import type { PanelRenderValueDto } from "@/interfaces/render.ts";
 import { $i18n } from "@/utils/i18n.ts";
-import GratyQsInput from "@/components/form/GratyQsInput.vue";
 
 defineProps({
   projects: {
@@ -158,7 +158,7 @@ defineExpose({
         </div>
         <div class="field-group">
           <label for="panel-qs">{{ $i18n.t("Query string") }}</label>
-          <GratyQsInput v-model="panel.qs" :error="errors['qs']"></GratyQsInput>
+          <QsInput v-model="panel.qs" :error="errors['qs']" :issue-context="true"></QsInput>
         </div>
         <div class="field-group">
           <label for="panel-projects">{{ $i18n.t("Projects") }}</label>

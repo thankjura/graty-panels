@@ -694,6 +694,7 @@ declare module 'luna' {
   export const QsInput: DefineComponent<
     {
       disabled?: boolean
+      issueContext?: boolean
       maxResult?: number
       modelValue?: string
       error?: string
@@ -713,6 +714,7 @@ declare module 'luna' {
     PublicProps,
     Readonly<{
       disabled?: boolean
+      issueContext?: boolean
       maxResult?: number
       modelValue?: string
       error?: string
@@ -1810,8 +1812,8 @@ declare module 'luna' {
       supportBasicSearch: boolean,
   }
   export interface QueryService {
-    parseQuery: (qs: string) => Promise<AxiosResponse<ParseResult>>
-    getQsData: () => Promise<AxiosResponse<QsFormData>>
+    parseQuery: (qs: string, issueContext?: boolean) => Promise<AxiosResponse<ParseResult>>
+    getQsData: (issueContext?: boolean) => Promise<AxiosResponse<QsFormData>>
     getSuggestions: (fieldName: string, term: string | null, excludes: Array<string>) => Promise<AxiosResponse<Array<ClauseValue>>>
     getSuggestionsForType: (valueType: string, term: string | null, excludes: Array<string>) => Promise<AxiosResponse<Array<ClauseValue>>>
     transformQuery: (qs: string) => Promise<AxiosResponse<QueryRepresentation>>

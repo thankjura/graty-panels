@@ -9,7 +9,9 @@ import ru.slie.luna.db.query.FindOptions;
 import ru.slie.luna.db.query.Query;
 import ru.slie.luna.exception.ValidateException;
 import ru.slie.luna.issue.IssueContext;
+import ru.slie.luna.issue.SearchService;
 import ru.slie.luna.issue.field.FieldManager;
+import ru.slie.luna.issue.query.QueryParser;
 import ru.slie.luna.locale.I18nResolver;
 import ru.slie.luna.plugins.graty.db.PanelEntity;
 import ru.slie.luna.plugins.graty.db.PanelRenderEntity;
@@ -35,13 +37,16 @@ public class PanelManager {
     private final ActiveDocManager activeDocManager;
     private final I18nResolver i18n;
     private final FieldManager fieldManager;
+    private final SearchService searchService;
 
     public PanelManager(ActiveDocManager activeDocManager,
                         I18nResolver i18n,
-                        FieldManager fieldManager) {
+                        FieldManager fieldManager,
+                        SearchService searchService) {
         this.activeDocManager = activeDocManager;
         this.i18n = i18n;
         this.fieldManager = fieldManager;
+        this.searchService = searchService;
     }
 
     private Panel wrap(PanelEntity entity) {
@@ -72,7 +77,7 @@ public class PanelManager {
         return render;
     }
 
-    private void validate(PanelEntity entity) throws ValidateException {
+    private void validate(User user, PanelEntity entity) throws ValidateException {
         ValidateException exception = new ValidateException();
         if (entity.getName() == null || entity.getName().isEmpty()) {
             exception.addError("name", i18n.getText("graty.field.name.required"));
@@ -80,6 +85,13 @@ public class PanelManager {
 
         if (entity.getRender() == null) {
             exception.addError("render", i18n.getText("graty.field.render.required"));
+        }
+
+        if (entity.getQs() != null && !entity.getQs().isBlank()) {
+            QueryParser.ParseResult result = searchService.parseQuery(user, entity.getQs(), true);
+            if (!result.isValid()) {
+                exception.addError("qs", result.getErrorMessage());
+            }
         }
 
         exception.raise();
@@ -139,7 +151,7 @@ public class PanelManager {
         entity.setIssueTypeIds(request.getIssueTypeIds());
         entity.setRender(findRender(request.getRenderId()));
         entity.setDisabled(Boolean.TRUE.equals(request.getDisabled()));
-        validate(entity);
+        validate(author, entity);
         activeDocManager.save(entity);
         return wrap(entity);
     }
@@ -162,7 +174,7 @@ public class PanelManager {
         }
         entity.setUpdaterId(updater.getId());
         entity.setUpdated(LocalDateTime.now());
-        validate(entity);
+        validate(updater, entity);
         activeDocManager.save(entity);
         panel.update(entity, fieldManager);
     }
@@ -190,7 +202,7 @@ public class PanelManager {
 
         entity.setUpdaterId(updater.getId());
         entity.setUpdated(LocalDateTime.now());
-        validate(entity);
+        validate(updater, entity);
         activeDocManager.save(entity);
         panel.update(entity, fieldManager);
     }
