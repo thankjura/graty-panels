@@ -208,15 +208,12 @@ onBeforeUnmount(() => {
               <th
                 v-for="(col, colIdx) in columns"
                 :key="colIdx"
-                :class="[
-                  'align-' + (col.align || 'left'),
-                  {
-                    fit: isFitColumn(col),
-                    nowrap: isNowrapColumn(col),
-                    'col-icon-only': col.hideHeader && isIconOnlyColumn(col),
-                    'col-summary': isSummaryColumn(col),
-                  }
-                ]"
+                :class="{
+                  fit: isFitColumn(col),
+                  nowrap: isNowrapColumn(col),
+                  'col-icon-only': col.hideHeader && isIconOnlyColumn(col),
+                  'col-summary': isSummaryColumn(col),
+                }"
               >
                 {{ getColumnTitle(col) }}
               </th>
@@ -313,14 +310,6 @@ onBeforeUnmount(() => {
       padding: 0 6px;
       line-height: 26px;
       white-space: nowrap;
-
-      &.align-center {
-        text-align: center;
-      }
-
-      &.align-right {
-        text-align: right;
-      }
     }
 
     tbody tr td {
@@ -353,6 +342,14 @@ onBeforeUnmount(() => {
     td.col-icon-only {
       padding-left: 3px;
       padding-right: 3px;
+
+      &:first-child {
+        padding-left: 6px;
+      }
+
+      &:last-child {
+        padding-right: 6px;
+      }
     }
 
     th.col-summary,
