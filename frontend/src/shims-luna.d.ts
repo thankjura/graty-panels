@@ -343,7 +343,7 @@ declare module 'luna' {
       align?: "left" | "right" | "auto"
       cacheOptions?: boolean
       offset?: { x: number; y: number; }
-      unwrapSingle?: boolean
+      unwrapSingle?: boolean | "icon"
       singleClass?: string
       drillDown?: "auto" | "always" | "never"
       mobileFullWidth?: boolean
@@ -379,7 +379,7 @@ declare module 'luna' {
       align?: "left" | "right" | "auto"
       cacheOptions?: boolean
       offset?: { x: number; y: number; }
-      unwrapSingle?: boolean
+      unwrapSingle?: boolean | "icon"
       singleClass?: string
       drillDown?: "auto" | "always" | "never"
       mobileFullWidth?: boolean
@@ -597,14 +597,18 @@ declare module 'luna' {
     ComponentOptionsMixin,
     {
       'update:modelValue'(value: HSV): void
+      'close'(): void
+      'updated'(_hsv: HSV): void
     },
-    'update:modelValue',
+    'update:modelValue' | 'close' | 'updated',
     PublicProps,
     Readonly<{
       modelValue?: HSV
       field?: HTMLElement
       origValue?: HSV
       'onUpdate:modelValue'?: (value: HSV) => any
+      onClose?: () => any
+      onUpdated?: (_hsv: HSV) => any
     }>,
     {},
     SlotsType<{
@@ -616,8 +620,8 @@ declare module 'luna' {
     {
       disabled?: boolean
       max?: string | Date
-      id?: string
       modelValue?: string
+      id?: string
       withTime?: boolean
       placeholder?: string
       format?: string
@@ -637,8 +641,8 @@ declare module 'luna' {
     Readonly<{
       disabled?: boolean
       max?: string | Date
-      id?: string
       modelValue?: string
+      id?: string
       withTime?: boolean
       placeholder?: string
       format?: string
@@ -796,6 +800,7 @@ declare module 'luna' {
       missingIconColorKey?: keyof T
       suggestionsWidth?: string
       suggestionsMinWidth?: string
+      placeholder?: string
       modelValue?: T[K][]
     },
     {
@@ -833,6 +838,7 @@ declare module 'luna' {
       missingIconColorKey?: keyof T
       suggestionsWidth?: string
       suggestionsMinWidth?: string
+      placeholder?: string
       modelValue?: T[K][]
       onSelect?: (value: T) => any
       onRemove?: (value: T[K]) => any
@@ -858,10 +864,12 @@ declare module 'luna' {
     ComponentOptionsMixin,
     ComponentOptionsMixin,
     {
+      'submit'(): void
       'update:modelValue'(value: string): void
       'update:error'(value: string): void
+      'heightChanged'(): void
     },
-    'update:modelValue' | 'update:error',
+    'submit' | 'update:modelValue' | 'update:error' | 'heightChanged',
     PublicProps,
     Readonly<{
       disabled?: boolean
@@ -870,8 +878,10 @@ declare module 'luna' {
       modelValue?: string
       error?: string
       initFunc?: () => Promise<QsFormData>
+      onSubmit?: () => any
       'onUpdate:modelValue'?: (value: string) => any
       'onUpdate:error'?: (value: string) => any
+      onHeightChanged?: () => any
     }>,
     {},
     SlotsType<{}>
@@ -923,6 +933,38 @@ declare module 'luna' {
     PublicProps,
     Readonly<{
       qs?: string
+    }>,
+    {},
+    SlotsType<{}>
+  >;
+  export const SearchInput: DefineComponent<
+    {
+      disabled?: boolean
+      clearable?: boolean
+      modelValue?: string
+      placeholder?: string
+    },
+    {},
+    {},
+    {},
+    {},
+    ComponentOptionsMixin,
+    ComponentOptionsMixin,
+    {
+      'submit'(): void
+      'update:modelValue'(value: string): void
+      'clear'(): void
+    },
+    'submit' | 'update:modelValue' | 'clear',
+    PublicProps,
+    Readonly<{
+      disabled?: boolean
+      clearable?: boolean
+      modelValue?: string
+      placeholder?: string
+      onSubmit?: () => any
+      'onUpdate:modelValue'?: (value: string) => any
+      onClear?: () => any
     }>,
     {},
     SlotsType<{}>
@@ -1043,12 +1085,12 @@ declare module 'luna' {
     ComponentOptionsMixin,
     ComponentOptionsMixin,
     {
+      'updated'(_value: T[K][]): void
       'moved'(_optionId: T[K], _prevOptionId: T[K]): void
       'removed'(_optionId: T[K]): void
-      'updated'(_value: T[K][]): void
       'update:modelValue'(value: T[K][]): void
     },
-    'moved' | 'removed' | 'updated' | 'update:modelValue',
+    'updated' | 'moved' | 'removed' | 'update:modelValue',
     PublicProps,
     Readonly<{
       showIcons?: boolean
@@ -1059,9 +1101,9 @@ declare module 'luna' {
       labelKey?: keyof T
       valueKey?: keyof T & K
       modelValue?: T[K][]
+      onUpdated?: (_value: T[K][]) => any
       onMoved?: (_optionId: T[K], _prevOptionId: T[K]) => any
       onRemoved?: (_optionId: T[K]) => any
-      onUpdated?: (_value: T[K][]) => any
       'onUpdate:modelValue'?: (value: T[K][]) => any
     }>,
     {},
@@ -1323,8 +1365,8 @@ declare module 'luna' {
       busy?: boolean
       disabled?: boolean
       manual?: boolean
-      id?: string
       modelValue?: boolean
+      id?: string
     },
     {},
     {},
@@ -1333,16 +1375,18 @@ declare module 'luna' {
     ComponentOptionsMixin,
     ComponentOptionsMixin,
     {
+      'toggle'(_val: boolean): void
       'update:modelValue'(value: boolean): void
     },
-    'update:modelValue',
+    'toggle' | 'update:modelValue',
     PublicProps,
     Readonly<{
       busy?: boolean
       disabled?: boolean
       manual?: boolean
-      id?: string
       modelValue?: boolean
+      id?: string
+      onToggle?: (_val: boolean) => any
       'onUpdate:modelValue'?: (value: boolean) => any
     }>,
     {},
@@ -1350,12 +1394,12 @@ declare module 'luna' {
   >;
   export const InputNumber: DefineComponent<
     {
+      modelValue?: number
       placeholder?: string
       step?: number
       disabled?: boolean
       label?: string
       max?: number
-      modelValue?: number
       min?: number
       unit?: string
     },
@@ -1371,12 +1415,12 @@ declare module 'luna' {
     'update:modelValue',
     PublicProps,
     Readonly<{
+      modelValue?: number
       placeholder?: string
       step?: number
       disabled?: boolean
       label?: string
       max?: number
-      modelValue?: number
       min?: number
       unit?: string
       'onUpdate:modelValue'?: (value: number) => any
@@ -1480,15 +1524,15 @@ declare module 'luna' {
   export const IssueColumnsEditor: DefineComponent<
     {
       label?: string
+      modelValue?: IssueColumnConfig[]
       error?: string
+      showHeader?: boolean
       fields?: (IssueFieldInfoTypeDto | IssueFieldInfoDto)[]
       fallbackFields?: IssueColumnFallbackField[]
       showPresets?: boolean
       showHeaderToggle?: boolean
       showPreview?: boolean
       previewShowActions?: boolean
-      modelValue?: IssueColumnConfig[]
-      showHeader?: boolean
     },
     {},
     {},
@@ -1498,23 +1542,27 @@ declare module 'luna' {
     ComponentOptionsMixin,
     {
       'update:modelValue'(value: IssueColumnConfig[]): void
+      'updated'(_columns: IssueColumnConfig[]): void
       'update:showHeader'(value: boolean): void
+      'presetApplied'(_preset: "default" | "links"): void
     },
-    'update:modelValue' | 'update:showHeader',
+    'update:modelValue' | 'updated' | 'update:showHeader' | 'presetApplied',
     PublicProps,
     Readonly<{
       label?: string
+      modelValue?: IssueColumnConfig[]
       error?: string
+      showHeader?: boolean
       fields?: (IssueFieldInfoTypeDto | IssueFieldInfoDto)[]
       fallbackFields?: IssueColumnFallbackField[]
       showPresets?: boolean
       showHeaderToggle?: boolean
       showPreview?: boolean
       previewShowActions?: boolean
-      modelValue?: IssueColumnConfig[]
-      showHeader?: boolean
       'onUpdate:modelValue'?: (value: IssueColumnConfig[]) => any
+      onUpdated?: (_columns: IssueColumnConfig[]) => any
       'onUpdate:showHeader'?: (value: boolean) => any
+      onPresetApplied?: (_preset: "default" | "links") => any
     }>,
     {},
     SlotsType<{

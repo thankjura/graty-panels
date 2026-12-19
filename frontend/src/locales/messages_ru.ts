@@ -276,4 +276,12 @@ export const messages = {
 
   // src/views/admin/GratyRendersView.vue:162
   "No": "Нет",
+
+  "Search by name...": "Поиск по названию...",
+  "Reset filter": "Сбросить фильтр",
+  "Total": "Всего",
+  "Nothing found": "Ничего не найдено",
+  "No panels yet": "Панелей пока нет",
+  "Failed load data": "Не удалось загрузить данные",
+  "Retry": "Повторить",
 }
