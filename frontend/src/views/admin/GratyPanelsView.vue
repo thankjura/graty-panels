@@ -317,7 +317,7 @@ onBeforeUnmount(() => {
                   :toggle-icon="false"
                   :cache-options="false"
                   unwrap-single="icon"
-                  class="button-icon button-transparent icon-ellipsis"
+                  class="button button-transparent icon-ellipsis"
                   :offset="{ x: 0, y: 3 }"
                   :title="$i18n.t('Actions')"
                 />
