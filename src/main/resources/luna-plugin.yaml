@@ -2,9 +2,13 @@
 
 key: ${project.groupId}.${project.artifactId} # Resolved from pom.xml
 routePrefix: graty
-name: ${project.name}
+name:
+  en: "${project.name}"
+  ru: "Панели Graty"
 version: ${project.version}
-description: "${project.description}"
+description:
+  en: "${project.description}"
+  ru: "Настраиваемые информационные панели и рендеры для задач Luna"
 vendor:
   name: ${project.organization.name}
   url: ${project.organization.url}
@@ -35,22 +39,47 @@ activeDocs:
   - ru.slie.luna.plugins.graty.db.PanelRenderEntity
 webSections:
   - key: GratyAdminSection
-    name: Graty admin section
+    name:
+      en: "Graty admin section"
+      ru: "Секция Graty в администрировании"
+    description:
+      en: "Adds the Graty settings group to the administration sidebar"
+      ru: "Добавляет группу настроек Graty в боковое меню администрирования"
     className: ru.slie.luna.plugins.graty.web.GratyAdminSection
 webItems:
   - key: GratyAdminPanelsWebItem
-    name: Admin panels web item
+    name:
+      en: "Admin panels web item"
+      ru: "Пункт меню «Панели»"
+    description:
+      en: "Navigation item for managing Graty panels in administration"
+      ru: "Ссылка на управление панелями Graty в администрировании"
     className: ru.slie.luna.plugins.graty.web.GratyAdminPanelsWebItem
   - key: GratyAdminRendersWebItem
-    name: Admin renders web item
+    name:
+      en: "Admin renders web item"
+      ru: "Пункт меню «Рендеры»"
+    description:
+      en: "Navigation item for managing Graty panel renders in administration"
+      ru: "Ссылка на управление рендерами панелей Graty в администрировании"
     className: ru.slie.luna.plugins.graty.web.GratyAdminRendersWebItem
 projectImportParticipants:
   - key: GratyProjectImportParticipant
-    name: Graty project import participant
+    name:
+      en: "Graty project import participant"
+      ru: "Импорт данных Graty"
+    description:
+      en: "Imports Graty panel definitions and settings during project backup restore"
+      ru: "Переносит настройки и конфигурации панелей Graty при импорте проекта из резервной копии"
     className: ru.slie.luna.plugins.graty.imports.GratyProjectImportParticipant
 webPanels:
   - key: GratyWebPanel
-    name: Graty web panel
+    name:
+      en: "Graty web panel"
+      ru: "Панель Graty в задаче"
+    description:
+      en: "Renders configured Graty panels inside the issue view"
+      ru: "Отображает настроенные панели Graty на странице просмотра задачи"
     className: ru.slie.luna.plugins.graty.web.GratyWebPanel
     webComponent:
       path: frontend/GratyIssuePanelView.js
